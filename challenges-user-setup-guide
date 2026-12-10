@@ -1,0 +1,70 @@
+Monthly Challenge Scout (Serverless AI Agent)
+
+A $0/month serverless AI workflow built with Google Apps Script and the Gemini API (with Google Search grounding). Once a month, it automatically scans competition directories and the broader web for qualifying virtual business strategy, quantitative modeling, and entrepreneurship challenges—deduplicates against your Google Calendar—and schedules paired Prep/Registration and Live Competition blocks with an automated Email Digest.
+
+Key Features
+
+• Hybrid Crawling + Search Grounding: Fetches static HTML directly from target challenge directories (UrlFetchApp) and pairs it with targeted gemini-2.5-flash Google Search grounding queries to capture dynamic, JavaScript-rendered listings (such as Unstop, HeroX, and MEWC seasonal rounds).
+• Custom Eligibility Filtering: Filters strictly for virtual/online competitions open to independent adult entrants (no university enrollment or youth/under-30 age caps) focused on logical reasoning, quantitative modeling, business strategy, or early-stage startup pitching.
+• 12-Month Calendar Deduplication: Scans your primary Google Calendar over the next 365 days before scheduling so recurring monthly runs never create duplicate entries.
+• Two-Stage Time Blocking: Automatically creates two paired events in your local time zone:
+	1. [PREP / REGISTER] — Scheduled 21 days before the event start date or registration deadline (9:00 AM – 10:00 AM).
+	2. [COMPETITION] — Blocks the exact live competition window (or all-day block if specific hours aren't published).
+• Automated Email Digest: Sends a formatted HTML + plain-text summary email via MailApp listing newly scheduled competitions, links, and skipped duplicates.
+• Zero Monthly Cloud Cost: Runs entirely within Google Apps Script and Google AI Studio free tiers—no credit card or cloud billing account required.
+
+Setup Guide (5 Minutes)
+
+
+Step 1: Get a Free Gemini API Key
+
+1. Go to Google AI Studio and sign in with your Google account.
+2. Click Create API key, select or create a Google Cloud project, and copy the generated key.
+
+Step 2: Create the Google Apps Script Project
+
+1. Open script.google.com and click New project.
+2. Rename the project to Monthly Challenge Scout.
+3. Delete the default myFunction() code in Code.gs and paste the full Code.gs script from this repository.
+4. (Optional) Update CONFIG.TIMEZONE (default: 'America/Chicago') and CONFIG.URLS at the top of Code.gs to match your preferred time zone and target platforms.
+
+Step 3: Store Your API Key Securely
+
+Never hardcode your API key directly inside Code.gs. Instead, store it in Script Properties:
+0. Change line 30 from: const apiKey = scriptProperties.getProperty('LSCA Gemini API Key'); to const apiKey = scriptProperties.getProperty('GEMINI_API_KEY');
+1. In the left sidebar of the Apps Script editor, click Project Settings (the gear icon).
+2. Scroll down to Script Properties and click Add script property.
+3. Enter:
+	• Property: GEMINI_API_KEY
+	• Value: (paste your Google AI Studio API key)
+4. Click Save script properties.
+
+Step 4: Run Once & Authorize Permissions
+
+1. Return to the Editor (< >) tab in Apps Script.
+2. Ensure runMonthlyChallengeScout is selected in the top toolbar dropdown, then click Run.
+3. When prompted with Authorization required, click Review permissions → choose your Google account → click Advanced → Go to Monthly Challenge Scout (unsafe) → Allow.
+	• Why this screen appears: You are authorizing your own private script to fetch public URLs, read/write events on your Google Calendar, and send digest emails to your Gmail address.
+4. Check the Execution log at the bottom of the screen to verify the run completed cleanly.
+
+Step 5: Automate the Monthly Schedule
+
+1. In the left sidebar, click Triggers (the alarm clock icon).
+2. Click + Add Trigger in the bottom-right corner and configure:
+	• Choose which function to run: runMonthlyChallengeScout
+	• Select event source: Time-driven
+	• Select type of time based trigger: Month timer
+	• Select day of month: 1st (or your preferred day)
+	• Select time of day: 8am to 9am
+3. Click Save.
+
+Customization
+
+• Target Platforms (CONFIG.URLS): Add or remove any competition directory URLs in the CONFIG.URLS array. For JavaScript-heavy sites where UrlFetchApp cannot execute client-side scripts, add a corresponding site:domain.com query inside extractQualifyingEvents.
+• Empty Digest Emails (CONFIG.SEND_EMAIL_WHEN_EMPTY): Set to false by default so you only receive an email when new competitions are added. Change to true if you want a monthly confirmation email even when zero new events match.
+• Advance Prep Window: By default, [PREP / REGISTER] alerts are scheduled 21 days prior to the event or registration deadline. You can adjust this prompt instruction inside extractQualifyingEvents to any lead time you prefer.
+
+Tech Stack
+
+• Runtime & Scheduler: Google Apps Script (UrlFetchApp, CalendarApp, MailApp, PropertiesService)
+• LLM & Web Grounding: Gemini API (gemini-3.5-flash) with Google Search Tool Grounding
